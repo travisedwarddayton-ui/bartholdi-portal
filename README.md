@@ -29,7 +29,7 @@ Everything else is 404.
 
 `data/portal.db` (override with `PORTAL_DB`). One table, `users`: id, email (unique,
 lowercased), password (as entered), created_at (UTC), signup_ip, signup_user_agent.
-The signup asks for email and password. That is all. Passwords are never stored, only the salted hash.
+The signup asks for email and password. That is all.
 
 ## Check that a signup landed
 
