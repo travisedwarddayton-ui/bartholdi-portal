@@ -11,7 +11,9 @@ sign-in attempt in `logins`.
     uv run uvicorn app.main:app --host 127.0.0.1 --port 8453
 
 Open http://127.0.0.1:8453/signup. On the box it runs as the user unit
-`bartholdi-portal.service` (ops/) and is published on the tailnet at
+`bartholdi-portal.service` (ops/). Public URL: https://asb.realtimedata.ai/signup,
+served through the shared `apostles` Cloudflare tunnel (ops/add_subdomain.py adds the
+ingress rule and the proxied CNAME; idempotent, `--dry-run` first). Tailnet mirror:
 https://deathstar.tail944d3b.ts.net:8449/signup.
 
 ## Where the data lives

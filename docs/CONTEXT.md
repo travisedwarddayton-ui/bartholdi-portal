@@ -22,11 +22,13 @@ proving the app captures the login so their backend can call it.
 ## Where
 - Code: /mnt/projects/dev/bartholdi-portal, branch feat/signup-v1
 - Service: user unit bartholdi-portal.service, 127.0.0.1:8453
-- Tailnet: https://deathstar.tail944d3b.ts.net:8449/signup (tailnet only)
+- Public: https://asb.realtimedata.ai/signup and /login, via the shared `apostles`
+  Cloudflare tunnel (ingress + proxied CNAME added 2026-09-12 by ops/add_subdomain.py).
+  The zone's geo rules apply: EU, North America and Turkey only.
+- Tailnet mirror: https://deathstar.tail944d3b.ts.net:8449/signup
 - Data: data/portal.db (gitignored)
 
 ## Not done
-- No public hostname. asb.realtimedata.ai was purged on 2026-09-10 at the operator's request.
 - No session or cookie after login; the login endpoint returns the user and records the row.
-- `/api/users` and `/api/logins` are open on the tailnet for the demo. Gate them before any
-  public exposure.
+- `/api/users` and `/api/logins` are PUBLIC on asb.realtimedata.ai for the demo (emails and
+  names, no hashes). Gate them or remove them once the demo is done.
