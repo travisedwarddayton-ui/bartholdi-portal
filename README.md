@@ -21,7 +21,7 @@ first). Tailnet mirror: https://deathstar.tail944d3b.ts.net:8449.
 |--------|------|------|
 | GET | / | the signup page |
 | GET | /signup | redirects to / |
-| POST | /api/signup | JSON {email, password}; 201 on success, 409 duplicate, 422 invalid |
+| POST | /api/signup | JSON {email, password}; 201 on success, 422 invalid. Duplicate emails are allowed: every submission is its own row |
 
 Everything else is 404.
 

@@ -2,7 +2,9 @@
 
   GET  /            the signup page
   GET  /signup      redirects to /
-  POST /api/signup  {email, password} -> 201 user | 409 duplicate | 422 invalid
+  POST /api/signup  {email, password} -> 201 user | 422 invalid
+
+The same email may sign up more than once; every submission is stored as its own row.
 
 Configuration (environment):
   PORTAL_DB   path of the SQLite file (default: data/portal.db under the project root)
@@ -52,13 +54,10 @@ def signup(body: SignupIn, request: Request) -> dict:
         raise HTTPException(422, "Enter a valid email address.")
     if not body.password:
         raise HTTPException(422, "Enter your password.")
-    try:
-        return db.create_user(
-            DB_PATH,
-            email=email,
-            password=body.password,
-            ip=request.client.host if request.client else None,
-            user_agent=request.headers.get("user-agent"),
-        )
-    except db.DuplicateEmail:
-        raise HTTPException(409, "An account with this email already exists.") from None
+    return db.create_user(
+        DB_PATH,
+        email=email,
+        password=body.password,
+        ip=request.client.host if request.client else None,
+        user_agent=request.headers.get("user-agent"),
+    )
