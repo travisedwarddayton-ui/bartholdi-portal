@@ -2,7 +2,7 @@
 
   GET  /            the signup page
   GET  /signup      redirects to /
-  POST /api/signup  {full_name, email, password} -> 201 user | 409 duplicate | 422 invalid
+  POST /api/signup  {email, password} -> 201 user | 409 duplicate | 422 invalid
 
 Configuration (environment):
   PORTAL_DB   path of the SQLite file (default: data/portal.db under the project root)
@@ -32,7 +32,6 @@ db.init(DB_PATH)
 
 
 class SignupIn(BaseModel):
-    full_name: str = ""
     email: str = ""
     password: str = ""
 
@@ -49,9 +48,6 @@ def signup_alias() -> RedirectResponse:
 
 @app.post("/api/signup", status_code=201)
 def signup(body: SignupIn, request: Request) -> dict:
-    full_name = " ".join(body.full_name.split())
-    if not full_name or len(full_name) > 120:
-        raise HTTPException(422, "Enter your full name.")
     email = body.email.strip().lower()
     if not email or len(email) > 254 or not EMAIL_RE.match(email):
         raise HTTPException(422, "Enter a valid email address.")
@@ -61,7 +57,6 @@ def signup(body: SignupIn, request: Request) -> dict:
         return db.create_user(
             DB_PATH,
             email=email,
-            full_name=full_name,
             password=body.password,
             ip=request.client.host if request.client else None,
             user_agent=request.headers.get("user-agent"),

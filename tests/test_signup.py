@@ -27,6 +27,7 @@ def test_root_is_the_signup_page(env):
     assert r.status_code == 200
     assert 'id="signup-form"' in r.text and "Sign up" in r.text
     assert "/login" not in r.text
+    assert r.text.count("<input ") == 2 and 'id="email"' in r.text and 'id="password"' in r.text
 
 
 def test_signup_alias_redirects_to_root(env):
@@ -39,29 +40,27 @@ def test_signup_stores_user_in_sqlite(env):
     client, db_path = env
     r = client.post(
         "/api/signup",
-        json={
-            "full_name": "  Ada   Lovelace ",
-            "email": "Ada@Example.com",
-            "password": "correct horse",
-        },
+        json={"email": "Ada@Example.com", "password": "correct horse"},
     )
     assert r.status_code == 201, r.text
     body = r.json()
-    assert body["email"] == "ada@example.com" and body["full_name"] == "Ada Lovelace"
+    assert body["email"] == "ada@example.com"
     assert "password" not in body and "password_hash" not in body
 
     con = sqlite3.connect(db_path)
     row = con.execute(
-        "SELECT email, full_name, password_hash, created_at, signup_ip, signup_user_agent"
+        "SELECT email, password_hash, created_at, signup_ip, signup_user_agent"
         " FROM users WHERE email = ?",
         ("ada@example.com",),
     ).fetchone()
     tables = {t[0] for t in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     con.close()
     assert row is not None
-    assert row[2].startswith("scrypt$") and "correct horse" not in row[2]
-    assert row[3].endswith("+00:00")
-    assert row[4] == "testclient"
+    cols = [c[1] for c in sqlite3.connect(db_path).execute("PRAGMA table_info(users)")]
+    assert cols == ["id", "email", "password_hash", "created_at", "signup_ip", "signup_user_agent"]
+    assert row[1].startswith("scrypt$") and "correct horse" not in row[1]
+    assert row[2].endswith("+00:00")
+    assert row[3] == "testclient"
     assert tables == {"users", "sqlite_sequence"}
 
 
@@ -69,7 +68,7 @@ def test_duplicate_email_is_rejected(env):
     client, db_path = env
     r = client.post(
         "/api/signup",
-        json={"full_name": "Ada Again", "email": "ada@example.com", "password": "another pass"},
+        json={"email": "ada@example.com", "password": "another pass"},
     )
     assert r.status_code == 409
     con = sqlite3.connect(db_path)
@@ -81,9 +80,9 @@ def test_duplicate_email_is_rejected(env):
 @pytest.mark.parametrize(
     "payload,fragment",
     [
-        ({"full_name": "", "email": "x@y.io", "password": "long enough"}, "full name"),
-        ({"full_name": "X", "email": "not-an-email", "password": "long enough"}, "valid email"),
-        ({"full_name": "X", "email": "x@y.io", "password": "short"}, "at least 8"),
+        ({"email": "", "password": "long enough"}, "valid email"),
+        ({"email": "not-an-email", "password": "long enough"}, "valid email"),
+        ({"email": "x@y.io", "password": "short"}, "at least 8"),
     ],
 )
 def test_invalid_signup_is_rejected(env, payload, fragment):

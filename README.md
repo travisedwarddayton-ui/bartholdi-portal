@@ -19,19 +19,19 @@ first). Tailnet mirror: https://deathstar.tail944d3b.ts.net:8449.
 |--------|------|------|
 | GET | / | the signup page |
 | GET | /signup | redirects to / |
-| POST | /api/signup | JSON {full_name, email, password}; 201 on success, 409 duplicate, 422 invalid |
+| POST | /api/signup | JSON {email, password}; 201 on success, 409 duplicate, 422 invalid |
 
 Everything else is 404.
 
 ## Where the data lives
 
 `data/portal.db` (override with `PORTAL_DB`). One table, `users`: id, email (unique,
-lowercased), full_name, password_hash (scrypt, salted), created_at (UTC), signup_ip,
-signup_user_agent. Passwords are never stored, only the salted hash.
+lowercased), password_hash (scrypt, salted), created_at (UTC), signup_ip,
+signup_user_agent. The signup asks for email and password. That is all. Passwords are never stored, only the salted hash.
 
 ## Check that a signup landed
 
-    sqlite3 data/portal.db 'select id, email, full_name, created_at from users'
+    sqlite3 data/portal.db 'select id, email, created_at from users'
 
 ## Tests
 

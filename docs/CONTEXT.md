@@ -38,3 +38,8 @@ Travis: "I want asb.realtimedata.ai to be the signup. thats it. nothing else." R
 login page, /api/login, /api/users, /api/logins, /healthz, the openapi routes, the `logins`
 table and the static mount. The stylesheet is inlined in app/signup.html. The page no
 longer links to a login. The empty database file was recreated so only `users` exists.
+
+## 2026-09-12, later: email and password only
+Travis: "the signup requirements are email and password. Thats it." Removed the full name
+and confirm password fields from the page, the API body, and the users table. The empty
+database file was recreated with the new schema.

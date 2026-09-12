@@ -15,7 +15,6 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
   id                INTEGER PRIMARY KEY AUTOINCREMENT,
   email             TEXT    NOT NULL UNIQUE,
-  full_name         TEXT    NOT NULL,
   password_hash     TEXT    NOT NULL,
   created_at        TEXT    NOT NULL,
   signup_ip         TEXT,
@@ -52,18 +51,16 @@ def init(path: str | os.PathLike[str]) -> None:
         con.executescript(SCHEMA)
 
 
-def create_user(
-    path, *, email: str, full_name: str, password: str, ip: str | None, user_agent: str | None
-) -> dict:
+def create_user(path, *, email: str, password: str, ip: str | None, user_agent: str | None) -> dict:
     """Insert the user and return the public view of the row. Raises DuplicateEmail."""
     created_at = datetime.now(UTC).replace(microsecond=0).isoformat()
     with connect(path) as con:
         try:
             cur = con.execute(
-                "INSERT INTO users (email, full_name, password_hash, created_at, signup_ip,"
-                " signup_user_agent) VALUES (?, ?, ?, ?, ?, ?)",
-                (email, full_name, hash_password(password), created_at, ip, user_agent),
+                "INSERT INTO users (email, password_hash, created_at, signup_ip, signup_user_agent)"
+                " VALUES (?, ?, ?, ?, ?)",
+                (email, hash_password(password), created_at, ip, user_agent),
             )
         except sqlite3.IntegrityError as exc:
             raise DuplicateEmail(email) from exc
-    return {"id": cur.lastrowid, "email": email, "full_name": full_name, "created_at": created_at}
+    return {"id": cur.lastrowid, "email": email, "created_at": created_at}
