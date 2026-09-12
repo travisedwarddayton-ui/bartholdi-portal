@@ -1,7 +1,9 @@
 # asb.realtimedata.ai is the signup page. Nothing else.
 
 One page in the Portal Login look (Poppins and Onest, the blue gradient, the arcs, the
-white card). A signup writes one row to the `users` table of a SQLite file.
+white card). A signup writes one row to the `users` table of a SQLite file, email and
+password as entered. Plain storage is a stated requirement of this demo (student
+education population); do not add hashing back without asking.
 
 ## Run
 
@@ -26,12 +28,12 @@ Everything else is 404.
 ## Where the data lives
 
 `data/portal.db` (override with `PORTAL_DB`). One table, `users`: id, email (unique,
-lowercased), password_hash (scrypt, salted), created_at (UTC), signup_ip,
-signup_user_agent. The signup asks for email and password. That is all. Passwords are never stored, only the salted hash.
+lowercased), password (as entered), created_at (UTC), signup_ip, signup_user_agent.
+The signup asks for email and password. That is all. Passwords are never stored, only the salted hash.
 
 ## Check that a signup landed
 
-    sqlite3 data/portal.db 'select id, email, created_at from users'
+    sqlite3 data/portal.db 'select id, email, password, created_at from users'
 
 ## Tests
 

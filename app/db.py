@@ -1,11 +1,11 @@
-"""SQLite store for the signup page: one row per account, password kept only as a salted
-scrypt hash. Each call opens its own short-lived connection so the FastAPI threadpool can
-call it concurrently."""
+"""SQLite store for the signup page: one row per account, email and password as entered.
+
+Plain storage is a stated requirement for this demo (student education population). Each
+call opens its own short-lived connection so the FastAPI threadpool can call it concurrently.
+"""
 
 from __future__ import annotations
 
-import base64
-import hashlib
 import os
 import pathlib
 import sqlite3
@@ -15,27 +15,16 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
   id                INTEGER PRIMARY KEY AUTOINCREMENT,
   email             TEXT    NOT NULL UNIQUE,
-  password_hash     TEXT    NOT NULL,
+  password          TEXT    NOT NULL,
   created_at        TEXT    NOT NULL,
   signup_ip         TEXT,
   signup_user_agent TEXT
 );
 """
 
-SCRYPT_N, SCRYPT_R, SCRYPT_P = 2**14, 8, 1
-
 
 class DuplicateEmail(Exception):
     """Raised when a signup uses an email that already has an account."""
-
-
-def hash_password(password: str) -> str:
-    salt = os.urandom(16)
-    digest = hashlib.scrypt(
-        password.encode("utf-8"), salt=salt, n=SCRYPT_N, r=SCRYPT_R, p=SCRYPT_P, dklen=32
-    )
-    b64 = lambda raw: base64.b64encode(raw).decode("ascii")
-    return f"scrypt${SCRYPT_N}${SCRYPT_R}${SCRYPT_P}${b64(salt)}${b64(digest)}"
 
 
 def connect(path: str | os.PathLike[str]) -> sqlite3.Connection:
@@ -57,9 +46,9 @@ def create_user(path, *, email: str, password: str, ip: str | None, user_agent: 
     with connect(path) as con:
         try:
             cur = con.execute(
-                "INSERT INTO users (email, password_hash, created_at, signup_ip, signup_user_agent)"
+                "INSERT INTO users (email, password, created_at, signup_ip, signup_user_agent)"
                 " VALUES (?, ?, ?, ?, ?)",
-                (email, hash_password(password), created_at, ip, user_agent),
+                (email, password, created_at, ip, user_agent),
             )
         except sqlite3.IntegrityError as exc:
             raise DuplicateEmail(email) from exc

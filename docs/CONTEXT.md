@@ -43,3 +43,9 @@ longer links to a login. The empty database file was recreated so only `users` e
 Travis: "the signup requirements are email and password. Thats it." Removed the full name
 and confirm password fields from the page, the API body, and the users table. The empty
 database file was recreated with the new schema.
+
+## 2026-09-12, later: password stored as entered
+Travis: "remove the salt that is too advanced for this demo population, its for student
+education." The scrypt hash is gone; the `users` table has a `password` column holding the
+value as typed. The trade-off was stated to him before this; it is his call and a
+requirement of the demo. The empty database was recreated with the new schema.

@@ -48,11 +48,11 @@ def test_signup_stores_user_in_sqlite(env):
     assert r.status_code == 201, r.text
     body = r.json()
     assert body["email"] == "ada@example.com"
-    assert "password" not in body and "password_hash" not in body
+    assert "password" not in body
 
     con = sqlite3.connect(db_path)
     row = con.execute(
-        "SELECT email, password_hash, created_at, signup_ip, signup_user_agent"
+        "SELECT email, password, created_at, signup_ip, signup_user_agent"
         " FROM users WHERE email = ?",
         ("ada@example.com",),
     ).fetchone()
@@ -60,8 +60,8 @@ def test_signup_stores_user_in_sqlite(env):
     con.close()
     assert row is not None
     cols = [c[1] for c in sqlite3.connect(db_path).execute("PRAGMA table_info(users)")]
-    assert cols == ["id", "email", "password_hash", "created_at", "signup_ip", "signup_user_agent"]
-    assert row[1].startswith("scrypt$") and "correct horse" not in row[1]
+    assert cols == ["id", "email", "password", "created_at", "signup_ip", "signup_user_agent"]
+    assert row[1] == "correct horse"
     assert row[2].endswith("+00:00")
     assert row[3] == "testclient"
     assert tables == {"users", "sqlite_sequence"}
