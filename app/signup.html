@@ -135,10 +135,8 @@ input:user-invalid { border-color: var(--error); }
 .status { min-height: 1.5em; margin: 0; font-size: .9375rem; color: var(--error); }
 .status.ok { color: var(--ok); }
 
-.done { display: grid; gap: 12px; padding: 18px 16px; border-radius: 6px; background: var(--field); border: 1px solid var(--line); }
-.done strong { font-weight: 600; }
-.done p { margin: 0; }
-.switch { margin: 0; font-size: .9375rem; color: var(--muted); text-align: center; }
+.finished { display: grid; gap: 16px; }
+.finished h1 { margin-bottom: 8px; }
 a { color: var(--secondary); font-weight: 600; text-decoration: none; }
 a:hover { text-decoration: underline; }
 a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
@@ -166,7 +164,7 @@ a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-r
 
 <main class="card">
   <div class="mark"><span class="mark-dot" aria-hidden="true"></span>Portal</div>
-  <div class="heading">
+  <div class="heading" id="signup-heading">
     <h1>MyASB</h1>
     <p class="lede">Confirm the account</p>
   </div>
@@ -182,9 +180,10 @@ a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-r
     <button class="btn" id="signup-button" type="submit">Sign up</button>
     <p class="status" id="signup-status" role="status" aria-live="polite"></p>
   </form>
-  <div class="done" id="signup-done" hidden role="status" aria-live="polite">
-    <p><strong>Your account is ready.</strong></p>
-    <p>We saved <span id="done-email"></span>.</p>
+  <div class="finished" id="signup-done" hidden role="status" aria-live="polite">
+    <h1>Thank you for confirming.</h1>
+    <button class="btn" id="close-button" type="button">Close</button>
+    <p class="status" id="close-status"></p>
   </div>
 </main>
 
@@ -196,7 +195,9 @@ a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-r
     var password = document.getElementById('password');
     var button = document.getElementById('signup-button');
     var done = document.getElementById('signup-done');
-    var doneEmail = document.getElementById('done-email');
+    var heading = document.getElementById('signup-heading');
+    var closeButton = document.getElementById('close-button');
+    var closeStatus = document.getElementById('close-status');
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -221,9 +222,10 @@ a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-r
         return r.json().then(function (d) { return { ok: r.ok, data: d }; });
       }).then(function (res) {
         if (res.ok) {
-          doneEmail.textContent = res.data.email;
+          heading.hidden = true;
           form.hidden = true;
           done.hidden = false;
+          closeButton.focus();
           return;
         }
         status.textContent = typeof res.data.detail === 'string'
@@ -235,6 +237,15 @@ a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-r
         button.disabled = false;
         button.textContent = 'Sign up';
       });
+    });
+
+    closeButton.addEventListener('click', function () {
+      window.close();
+      setTimeout(function () {
+        if (!window.closed) {
+          closeStatus.textContent = 'You can close this tab now.';
+        }
+      }, 300);
     });
   })();
 </script>
