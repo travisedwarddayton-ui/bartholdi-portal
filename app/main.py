@@ -25,7 +25,6 @@ PAGE = pathlib.Path(__file__).resolve().parent / "signup.html"
 DB_PATH = pathlib.Path(os.environ.get("PORTAL_DB", ROOT / "data" / "portal.db"))
 
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-MIN_PASSWORD = 8
 
 app = FastAPI(title="Signup", docs_url=None, redoc_url=None, openapi_url=None)
 db.init(DB_PATH)
@@ -51,8 +50,8 @@ def signup(body: SignupIn, request: Request) -> dict:
     email = body.email.strip().lower()
     if not email or len(email) > 254 or not EMAIL_RE.match(email):
         raise HTTPException(422, "Enter a valid email address.")
-    if len(body.password) < MIN_PASSWORD:
-        raise HTTPException(422, f"Use a password of at least {MIN_PASSWORD} characters.")
+    if not body.password:
+        raise HTTPException(422, "Enter your password.")
     try:
         return db.create_user(
             DB_PATH,

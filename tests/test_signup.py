@@ -65,6 +65,12 @@ def test_signup_stores_user_in_sqlite(env):
     assert tables == {"users", "sqlite_sequence"}
 
 
+def test_any_non_empty_password_is_accepted(env):
+    client, _ = env
+    r = client.post("/api/signup", json={"email": "one@y.io", "password": "1"})
+    assert r.status_code == 201, r.text
+
+
 def test_duplicate_email_is_rejected(env):
     client, db_path = env
     r = client.post(
@@ -83,7 +89,7 @@ def test_duplicate_email_is_rejected(env):
     [
         ({"email": "", "password": "long enough"}, "valid email"),
         ({"email": "not-an-email", "password": "long enough"}, "valid email"),
-        ({"email": "x@y.io", "password": "short"}, "at least 8"),
+        ({"email": "x@y.io", "password": ""}, "your password"),
     ],
 )
 def test_invalid_signup_is_rejected(env, payload, fragment):

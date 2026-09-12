@@ -177,7 +177,7 @@ a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-r
     </div>
     <div class="field">
       <label for="password">Password</label>
-      <input id="password" name="password" type="password" autocomplete="new-password" placeholder="At least 8 characters" minlength="8" required>
+      <input id="password" name="password" type="password" autocomplete="new-password" placeholder="Your password" required>
     </div>
     <button class="btn" id="signup-button" type="submit">Sign up</button>
     <p class="status" id="signup-status" role="status" aria-live="polite"></p>
@@ -206,8 +206,8 @@ a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-r
         email.focus();
         return;
       }
-      if (password.value.length < 8) {
-        status.textContent = 'Use a password of at least 8 characters.';
+      if (!password.value) {
+        status.textContent = 'Enter your password.';
         password.focus();
         return;
       }
