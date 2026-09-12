@@ -1,0 +1,32 @@
+# Context: portal signup on SQLite (2026-09-12)
+
+## What was asked
+A signup page that looks like the Portal Login artifact
+(https://claude.ai/code/artifact/dc6be3f3-d3c3-4a32-97b6-6111ff55532e) and stores the new
+user in a SQLite database. Earlier the same day the operator said this portal is for
+Bartholdi, not the American School of Barcelona, and that a demo is due Monday 2026-09-14
+proving the app captures the login so their backend can call it.
+
+## Decisions
+- FastAPI + uvicorn, the same shape as morr-map on this box. No template engine; the two
+  pages are static files and talk to `/api/*` with fetch, exactly like the artifact's JS.
+- SQLite via the standard library, one short connection per call, WAL journal.
+- Passwords hashed with scrypt (stdlib, salted, N=2^14). No plaintext anywhere.
+- Signup records ip and user agent; every login attempt (pass or fail) is a row in
+  `logins` so sign-ins are traceable, which is what the Monday demo has to show.
+- The login page is served from the same app and checks the same table. It is the
+  artifact's page with the submit handler wired to `/api/login`.
+- Visual system copied verbatim from the artifact into `app/static/portal.css` so both
+  pages stay one system. The artifact's Google Fonts links are kept.
+
+## Where
+- Code: /mnt/projects/dev/bartholdi-portal, branch feat/signup-v1
+- Service: user unit bartholdi-portal.service, 127.0.0.1:8453
+- Tailnet: https://deathstar.tail944d3b.ts.net:8449/signup (tailnet only)
+- Data: data/portal.db (gitignored)
+
+## Not done
+- No public hostname. asb.realtimedata.ai was purged on 2026-09-10 at the operator's request.
+- No session or cookie after login; the login endpoint returns the user and records the row.
+- `/api/users` and `/api/logins` are open on the tailnet for the demo. Gate them before any
+  public exposure.
