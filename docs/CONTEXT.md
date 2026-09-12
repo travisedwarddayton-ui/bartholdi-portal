@@ -32,3 +32,9 @@ proving the app captures the login so their backend can call it.
 - No session or cookie after login; the login endpoint returns the user and records the row.
 - `/api/users` and `/api/logins` are PUBLIC on asb.realtimedata.ai for the demo (emails and
   names, no hashes). Gate them or remove them once the demo is done.
+
+## 2026-09-12, later: signup only
+Travis: "I want asb.realtimedata.ai to be the signup. thats it. nothing else." Removed the
+login page, /api/login, /api/users, /api/logins, /healthz, the openapi routes, the `logins`
+table and the static mount. The stylesheet is inlined in app/signup.html. The page no
+longer links to a login. The empty database file was recreated so only `users` exists.
