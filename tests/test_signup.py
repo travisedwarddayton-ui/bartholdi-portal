@@ -27,6 +27,7 @@ def test_root_is_the_signup_page(env):
     assert r.status_code == 200
     assert 'id="signup-form"' in r.text and "Sign up" in r.text
     assert "/login" not in r.text
+    assert "Confirm the account" in r.text and "Create your account" not in r.text
     assert r.text.count("<input ") == 2 and 'id="email"' in r.text and 'id="password"' in r.text
 
 
